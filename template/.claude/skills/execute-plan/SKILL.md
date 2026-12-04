@@ -67,6 +67,8 @@ A main session's prompt cache usually lasts an hour; a stage agent's about 5 min
 
 The same holds after the finish: once the report is out, this session's work is done. Approving the retro's proposals, follow-up questions and requests for handoffs cost a full rewrite of this context if they come more than an hour later (measured: a 321k-token rewrite for a one-line edit 11 hours on), and little in a new session. Say so at the end of the report.
 
+Suggest a new session for unrelated work. Include the plan and log paths so the owner can resume without the full conversation.
+
 ## Finish
 
 1. Spawn `stage-reviewer` with mode `final`, plan path, handoff directory and the branch start commit. It also runs the gate.
