@@ -46,6 +46,8 @@ Decided by S2; criteria: query time for 50,000 rows on the seed database under 2
 
 ## Contracts
 
+### C1 CSV encoding
+
 ```ts
 // packages/core/src/csv.ts
 export function csvLine(fields: readonly (string | number | null)[]): string; // RFC 4180 quoting, ends with "\r\n"; null → empty field
@@ -69,6 +71,7 @@ none (S2 builds on S1's writer, S3 on S2's route)
 - **Review:** full
 - **Goal:** `csvLine` and `CSV_BOM` in core, per the contract.
 - **Decisions used:** D1, D2 | **Open decision owned:** none
+- **Contracts used:** C1
 - **Files owned:** `packages/core/src/csv.ts` (new), `packages/core/src/index.ts` (change), `packages/core/test/csv.test.ts` (new)
 - **Read first:** `packages/core/src/money.ts:1-30` (module and export style)
 - **Facts:** none
@@ -89,6 +92,7 @@ none (S2 builds on S1's writer, S3 on S2's route)
 - **Review:** full
 - **Goal:** `GET /api/invoices/export` streams the CSV with D2's encoding, D3's limit and the skipped-row header.
 - **Decisions used:** D2, D3 | **Open decision owned:** O1
+- **Contracts used:** C1
 - **Files owned:** `apps/api/src/invoices/export.ts` (new), `apps/api/src/invoices/routes.ts` (change), `apps/api/src/invoices/query.ts` (change, if O1 → cursor), `apps/api/test/export.test.ts` (new)
 - **Read first:** `apps/api/src/invoices/query.ts:40-88`, `apps/api/src/invoices/routes.ts:1-60`
 - **Steps:** …

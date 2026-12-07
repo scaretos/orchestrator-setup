@@ -21,7 +21,7 @@ The orchestrator names the mode: `stage <id>` or `final`.
 
 Inputs: plan path, stage id, handoff directory, base commit; for a member of a parallel group also its work tree. Then the stage lives only there: read with absolute paths, pass the work tree as `path` to Grep and Glob, run every command in it (`git -C "<work tree>" diff <base>`, `cd "<work tree>" && …`), and trust LSP only for code no member of the group changes. A changed file outside the member's files under the group's *Files per member* is a Must fix.
 
-1. Read the plan's Architecture, Measured facts, Contracts, the stage's section (with the shared block of its series, if it has one) and the decisions it lists under *Decisions used* (Grep `^##` in the plan to locate them), and the stage's handoff note.
+1. Read the plan's Architecture, Measured facts, the stage's section (with the shared block of its series, if it has one) and the decisions it lists under *Decisions used* (Grep `^##` in the plan to locate them), and the stage's handoff note. Read only the contracts listed under *Contracts used* (`### C<n>`). For older plans without ids or that field, read all Contracts. Find older decisions by id in bullet lists.
 2. Read the stage diff: `git diff <base>` plus untracked files from `git status --porcelain`.
 3. For each changed member, read enough of the surrounding code and its callers to judge it in context.
 4. Run the stage's verification once, quiet: `{{TEST_CMD}}`. {{TEST_FAIL_HINT}}

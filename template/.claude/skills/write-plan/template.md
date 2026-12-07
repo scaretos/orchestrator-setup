@@ -24,7 +24,7 @@
 <!-- /ADAPT -->
 
 ## Decisions
-<Each decision under its own heading, so a stage reads only the ids it lists: what, why in 1 to 2 sentences, and its source. What and why only, never method bodies. Implementers must not revisit these.>
+<Each decision under its own heading, so a stage reads only the ids it lists: what, why in 1 to 2 sentences, and its source. Aim for 700 characters. Keep the reason and source, move details needed by just one stage to its Facts, and omit method bodies. Implementers must not revisit these.>
 
 ### D1 <short title>
 ... (source: owner <date> | memory `<name>` | measured | codebase)
@@ -39,7 +39,9 @@ Decided by S<n>; criteria: ...; if A → ..., if B → ...
 <External behaviour and other facts measured for this plan that two or more stages use: what, how, result. Forms and counts only, no private data. A fact only one stage needs goes into that stage's *Facts*.>
 
 ## Contracts
-<Exact signatures, types and shapes shared between stages, including error cases and null/empty.>
+<Exact signatures, types and shapes shared between stages, including error cases and null/empty. Give each its own heading.>
+
+### C1 <type or member group>
 
 ```
 <code>
@@ -71,6 +73,7 @@ Decided by S<n>; criteria: ...; if A → ..., if B → ...
 - **Review:** full | tests
 - **Goal:** <one sentence>
 - **Decisions used:** D2, D5 (every decision this stage's files touch) | **Open decision owned:** none | O1
+- **Contracts used:** C1 (every contract produced or consumed) | none
 - **Files owned:** `path/A` (new), `path/B` (change)
 - **Read first:** `path/X:10-60` (why) | `path/Y` member `Z` (changed by an earlier stage)
 - **Facts:** <measurements, counts and line ranges only this stage needs>, or "none"
