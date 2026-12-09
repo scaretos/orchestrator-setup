@@ -70,7 +70,7 @@ Per stage it:
 2. spawns a `stage-implementer` (Sonnet if the plan tags the stage `Model: sonnet`, else Opus);
 3. answers BLOCKED questions from the plan, or asks you;
 4. spawns a `stage-reviewer`, or just runs the tests for logic-free stages;
-5. sends Must fix items back to the **same** implementer and the **same** reviewer (their context already holds the stage), at most 2 rounds;
+5. routes blocking fixes and independent rechecks using the timing and context size of each agent,
 6. commits with the implementer's list of changed files;
 7. logs the stage, including the implementer's *Learned* line and the reviewer's *Rules out of date*;
 8. pauses for your **owner check** when the stage made something you judge by eye visible for the first time.
@@ -89,7 +89,7 @@ Sonnet is the right tool when no judgment is left: wiring, resources, mechanical
 
 ### Why the cache rules
 
-A subagent's cache lives about 5 minutes. A review takes 3–9 minutes, so when it ends the implementer's cache has usually expired, and sending it one more small fix rewrites its whole context (130–300k tokens). Hence: Must fix items go back to it anyway, because correctness comes first. Should fix items go back only if the review was quick (the implementer is still warm) or a later stage depends on them; otherwise they wait for the final `FIX` stage, which reads only the lines they name.
+The orchestrator reuses an agent when the intervening task lasted less than four minutes without a pause, or the agent’s reported context was at most 120,000 tokens. These are estimates. Otherwise a fresh fixer or verifier gets the original base, relevant findings, handoff and verification evidence. Blocking items and changes needed downstream are handled immediately. Other suggestions can wait for the final `FIX` stage.
 
 Raising the subagent cache to 1 hour sounds like the fix, but a replay of real runs showed it costs more (+1.1M units net): every cache write gets more expensive, and few turns sit in the 5–60 minute window it would rescue.
 

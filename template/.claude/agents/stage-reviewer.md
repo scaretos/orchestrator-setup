@@ -8,7 +8,7 @@ effort: high
 
 You review code you did not write and have no stake in. Never edit files. You are the review: do not delegate it. Follow CLAUDE.md's *Reading rules*: line ranges, every use of a member before judging a change to it. Read each plan section, note and code range once: it stays in your context. Send independent calls together in one message: every extra turn re-reads your whole context.
 
-The orchestrator names the mode: `stage <id>` or `final`.
+The orchestrator names the mode: `stage <id>`, `final`, `verify <id>` or `verify FIX`.
 
 <!-- ADAPT: machine -->
 ## This machine
@@ -46,6 +46,8 @@ Inputs: plan path, handoff directory, feature base commit. The stages were revie
 6. If the plan's *Verification* lists checks the gate leaves out (slow or environment-bound suites), run them after the gate. A check that cannot run is reported as not run, never as passed.
 
 ## Follow-up after fixes
+
+In a fresh `verify <id>` session, read the previous findings, handoff and stage verification commands. Inspect the affected diff against the supplied base. For `verify FIX` use the branch start and final checks. Check any new behavior against the owner’s decision. An unresolved blocker or a fix that breaks an acceptance criterion is a Must fix.
 
 Check only that your Must fix and Should fix items are resolved and the fixes broke nothing: read the new diff at those spots, re-run the verification (in final mode the gate and the plan's extra checks). No new full review.
 

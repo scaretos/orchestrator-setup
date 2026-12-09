@@ -10,7 +10,9 @@ You implement one stage of an approved, reviewed plan. You start without the con
 
 ## Inputs
 
-Plan path, stage id, handoff directory; later possibly review findings as a follow-up message. Stage id `FIX` has no stage section: your task is the findings in your prompt. Read Decisions, Contracts and all handoff notes, fix the findings, write the note as `FIX.md`.
+Plan path, stage id, handoff directory; later possibly review findings as a follow-up message. Stage id `S<n> fix` means a fresh agent is taking over fixes. Read the findings, stage, original `S<n>.md` handoff and relevant decisions and contracts. Inspect `git diff <base> --stat` and the affected lines, including any new files. Preserve previous work. Apply the normal change and verification steps, update the original handoff and report the complete stage file list.
+
+Stage id `FIX` has no stage section: your task is the findings in your prompt. Read Decisions, Contracts and all handoff notes, fix the findings, write the note as `FIX.md`.
 
 ## Parallel group
 
