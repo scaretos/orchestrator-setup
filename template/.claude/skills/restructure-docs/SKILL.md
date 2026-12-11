@@ -17,7 +17,7 @@ Focus: `$ARGUMENTS` (empty means the whole project).
 
 Before reading any file, send this message, filled in:
 
-> **What this does:** audits every Claude Code instruction against the code, tests, build configuration and CI, then corrects, consolidates, removes and adds knowledge, moves procedures into skills, and restructures context so it loads by path. It may rewrite the root and folder `CLAUDE.md` files and `.claude/rules/`, add project skills, and remove agent-only guides once they are replaced. All on a branch.
+> **What this does:** audits every Claude Code instruction against the code, tests, build configuration and CI, then corrects, consolidates, removes and adds knowledge, moves procedures into skills, and restructures context so it loads by path. It may rewrite the root and folder `CLAUDE.md` files and `.claude/rules/`, add project skills, and remove agent-only guides once they are replaced. All on a branch. In an already structured repository, confirm a targeted scope before investigating.
 > **What it does not change:** product code, tests, settings, hooks, CI, `CLAUDE.local.md`, your user configuration and memory, human documentation, and the workflow logic of the orchestrator's skills and agents. Where a hook, a deny rule or a workflow change would help, it proposes one for you to decide.
 > **The risk:** a rewrite can lose a fact; a `paths:` glob that is too broad loads text into unrelated work, one too narrow leaves a fact unloaded. Every removal and correction is backed by evidence and shown to you before it is applied.
 > **Two approvals:** now, for a read-only audit; later, for the findings and the plan, before anything is written.
@@ -62,7 +62,30 @@ Record for each document its size, who reads it and how (loaded automatically, o
 
 Note, without resolving them yet: duplicated facts, contradictions, instructions that look outdated, unsupported claims, missing knowledge, `must`/`never` instructions nothing enforces, and deny rules that may match nothing.
 
+### Full or targeted
+
+Run `{{PYTHON}} .claude/skills/restructure-docs/check_rules.py --repo .` now (read-only). The repository counts as **structured** when:
+- every rule has `paths:`, or loads at launch on purpose;
+- every glob matches a file;
+- each project folder that has folder-wide instructions has its `CLAUDE.md`.
+
+A structured repository is audited in **targeted mode**, and the rest of this skill applies with these limits:
+- **Scope:** only the files and goals that `$ARGUMENTS` and the owner's answer name. Findings elsewhere go into `audit.md` as a list for the owner; nothing outside the scope changes.
+- **No additions:** no new knowledge, rules, folder `CLAUDE.md` files or skills unless the owner names them. A missing fact found on the way is listed, not written.
+- **Size comes only from:**
+  - consolidating a fact stated in several places to one home;
+  - removing what the evidence shows to be wrong or irrelevant;
+  - shortening history (dates, PR numbers, how something was found) to the one sentence that keeps the reason;
+  - moving a fact that matters to one feature from a broad file into that feature's rule.
+
+  Never by dropping a recorded fact (step 2), and never by moving loaded knowledge into a guide that is read by hand.
+- **Budgets** come from today's totals (`check_rules.py --budget` on the probes, step 3). No probe may load more afterwards, and the named files get the target the owner agrees.
+
+Otherwise the audit runs in **full mode**, as written. Say which mode applies, and why, in the summary before approval to apply.
+
 ## 2. Investigate (read-only)
+
+Preserve recorded measurements, past bugs, review findings and owner decisions with their reasons unless contrary evidence is shown. A missing temporary test does not invalidate its result. Ask about uncertain provenance. Never discard these facts to meet a loading budget.
 
 Start where the value is: the owner's answer and `$ARGUMENTS`, the claims the documents make, and the recurring kinds of change from `--history`. Then check this list for gaps; it is a checklist, not a mandate to describe each area:
 
@@ -80,7 +103,9 @@ Start where the value is: the owner's answer and `$ARGUMENTS`, the claims the do
 
 Investigate cheaply: start from build files, CI, entry points, tests and the folders with the most cross-references; use `Explore` for breadth and LSP `documentSymbol`/`findReferences` when available; for a workflow, follow the call path from entry point to persistence. Read enough to confirm a pattern across layers, not every file. Stop an area when its claims are checked and no high-value gap is left.
 
-**Evidence rule.** A convention seen in one file is a hypothesis. Mark each finding **verified** (seen in code, tests, configuration, a command, or stated by the owner), **assumption** or **unknown**, and record the evidence (paths, commands). Only verified facts become instructions; assumptions go to the owner; unknown stays out.
+**Evidence rule.** A convention seen in one file is a hypothesis. Mark each finding **verified** (seen in code, tests, configuration, a command, a sourced measurement or decision, or stated by the owner), **assumption** or **unknown**, and record the evidence (paths, commands). Only verified facts become instructions; assumptions go to the owner; unknown stays out.
+
+For frequently loaded rules with specialized details, keep the trigger and a direct link in the rule. Put the details in `.claude/reference/` with matching relative paths. Include both files in the mapping and loss check. Verify the links and `paths:` separately.
 
 ### Value over completeness
 
@@ -114,9 +139,9 @@ Build one findings table:
 | incorrect / outdated | The evidence says otherwise | correct, with evidence |
 | contradictory | Two sources, or observable and intended behavior, disagree | flag and ask the owner |
 | duplicated | The same fact in several places | consolidate to one home |
-| unsupported | No evidence either way | flag; never state as fact |
+| unsupported | No evidence either way and no recorded source | flag; never state as fact |
 | missing | A high-value fact no file holds | add, with evidence |
-| obsolete workaround | An instruction that compensates for a model or tool limit that may be gone, such as "split every refactor into single-file changes" | ask the owner; newer models can be held back by it |
+| obsolete workaround | An instruction that compensates for a model or tool limit that may be gone, such as "split every refactor into single-file changes". Exclude recorded facts and owner decisions | ask the owner; newer models can be held back by it |
 | unenforced | A `must`/`never` a hook or deny rule could enforce, or a deny rule that matches nothing | propose enforcement (report only) |
 | procedure | Step-by-step instructions for one kind of task, sitting in context files | move into a skill |
 
@@ -129,7 +154,7 @@ Decide where each surviving or new fact belongs:
 | Content | Destination |
 |---|---|
 | Pointers, critical traps, essential commands, universal context | Root `CLAUDE.md`: pointers and critical traps only; everything else drifts into noise |
-| Instructions and traps true for every file in one folder, including its test command and filter | That folder's `CLAUDE.md` (aim for at most ~4 KB) |
+| Instructions and traps true for every file in one folder, including its test command and filter | That folder's `CLAUDE.md`. Use the measured load on representative files to judge a move. There is no per-file size target. |
 | Technical facts, constraints and conventions for a topic or feature | `.claude/rules/<topic>.md` with `paths:` |
 | A procedure or checklist for one kind of task | A new project skill, `.claude/skills/<name>/SKILL.md` |
 | An instruction that must always hold | A hook or deny rule: proposed to the owner, not written |
@@ -153,7 +178,7 @@ Each new skill gets a `description` that says what it does and when to use it. S
 
 Choose `paths:` from the references the analyser found. Check both directions: every file the fact matters for is covered, and unrelated files do not pull it in. Prefer the narrowest set; use forward slashes as `git ls-files` prints them; brace groups such as `src/**/*.{ts,tsx}` are allowed. A shared file that loads several rules is acceptable when listed in the report.
 
-**Probes and budget.** Pick probe files: one per project or rule boundary, the shared files that load the most, a typical file for the recurring change, and one that should load no rule. For each, record what an agent pays **now** (the `CLAUDE.md` files above it plus the guides it is told to read) and agree a budget with the owner for what it may load afterwards.
+**Probes and budget.** Pick probe files: one per project or rule boundary, the shared files that load the most, a typical file for the recurring change, and one that should load no rule. For each, record what an agent pays **now** (the `CLAUDE.md` files above it plus the guides it is told to read) and use this baseline as the ceiling in targeted mode. In full mode agree a budget with the owner. Check each probe separately when ceilings differ.
 
 **The approval package.** Write it to `{{PLANS_DIR}}/restructure-docs/<date>/audit.md`, outside the repository, so it survives a compaction or a new session and the reviewer can read it: the owner's answer and scope, the findings table, the mapping table below, new skills, enforcement proposals, probes with before-totals and budget, and open questions.
 

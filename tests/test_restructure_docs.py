@@ -148,6 +148,13 @@ class RestructureDocsScripts(unittest.TestCase):
 
     # verify_move.py
 
+    def test_verify_move_compares_bodies_without_paths(self):
+        self.rule("old", 'paths: ["src/**"]', "Keep this fact.\n")
+        write(self.repo, "new.md", "Keep this fact.\n")
+        result = run("verify_move.py", "loss", "--strict", "--old", ".claude/rules/old.md",
+                     "--new", "new.md", cwd=self.repo)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_verify_move_reads_old_from_base(self):
         write(self.repo, "CLAUDE.md", "# Root\n\nKeep `make test` fast\nThe port is 8080\n")
         git(self.repo, "add", "-A")

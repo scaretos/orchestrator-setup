@@ -88,7 +88,7 @@ def tokens(text):
 
 
 def missing_lines(old_paths, new_paths):
-    old = bag(old_paths, from_base=True)
+    old = bag(old_paths, skip_frontmatter=True, from_base=True)
     new = bag(new_paths, skip_frontmatter=True)
     missing = []
     for line, count in old.items():
