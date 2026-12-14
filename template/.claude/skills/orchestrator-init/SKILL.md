@@ -63,7 +63,7 @@ Merge the sections of `.claude/orchestrator/claude-md-sections.md` (placeholders
 
 ## 7. Settings
 
-Show the owner `.claude/orchestrator/settings.snippet.json` merged into their `.claude/settings.json` (without the `//` notes, deny list cut to the build folders this project has, the hook only if checkouts use CRLF and Node is installed) as a diff, with each part's reason from its note. Write only the parts they approve.
+Show the owner `.claude/orchestrator/settings.snippet.json` merged into their `.claude/settings.json` (without the `//` notes, deny list cut to the build folders this project has, the hook only if checkouts use CRLF and Node is installed) as a diff, with each part's reason from its note. On upgrade, find the existing Write hook by its `guard-write.cjs` command. If its timeout is the old template value `5000`, propose changing that field in place to `5` seconds. Preserve custom values and unrelated hooks. Never append a duplicate. Write only the parts they approve.
 
 ## 8. Language server
 

@@ -21,11 +21,11 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/guard-write.cjs\"",
-            "timeout": 5000
+            "timeout": 5
           }
         ]
       }
     ]
   },
-  "//hooks": "Only for checkouts with CRLF line endings (Windows, core.autocrlf): Write saves LF, so overwriting a CRLF file with Write changes every line. The hook refuses it and asks for Edit. Needs Node."
+  "//hooks": "Only for checkouts with CRLF line endings (Windows, core.autocrlf): Write saves LF, so overwriting a CRLF file with Write changes every line. The hook refuses it and asks for Edit. Needs Node. Hook timeouts are in seconds."
 }
