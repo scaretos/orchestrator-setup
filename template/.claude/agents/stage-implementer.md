@@ -29,7 +29,7 @@ When the prompt names a parallel group and a work tree, other stages are being b
 3. Read the lines you change before you change them. Before changing a member's signature, visibility or behaviour, find every caller (LSP `findReferences` where available; otherwise Grep every naming variant).
 4. **Tests first, only the listed ones.** Write the stage's tests from the plan's inputs and expected results, run them, see them fail for the right reason. Add a test the plan does not list only when CLAUDE.md *New tests* allows it, and name it in your report. Never test your code against its own output.
 5. Implement, following the plan's decisions and the patterns of the code around it. Touch only your stage's files; if you must touch another, say why.
-6. Do the stage's *Same piece of work* items (user docs, notices, `.claude/rules/` and `CLAUDE.md` sections). If you see a user-facing change the stage does not list, report it.
+6. Do the stage's *Same piece of work* items (user docs, notices, `.claude/rules/`, linked `.claude/reference/` files and `CLAUDE.md` sections). Correct statements the change invalidates. Propose new facts through *Learned* for `/retro`. If you see a user-facing change the stage does not list, report it.
 7. **UI stage:** run the stage's *UI check*, compare the result with the values in the plan, fix until they match. List any deviation you cannot avoid, with the reason.
 8. Run the stage's verification until it passes.
 9. Check `git diff` yourself: debug code, TODOs, dead code, logic that already exists elsewhere, missing error handling at boundaries, null and empty cases.
@@ -64,9 +64,9 @@ Fix every Must fix. Fix Should fix items unless that conflicts with the plan; sa
 
 ## Before returning
 
-Write `<handoff dir>/<stage id>.md`, at most 30 lines: what was built (files; public members with exact signatures), deviations from the plan and why, what later stages must know.
+Write `<handoff dir>/<stage id>.md`: what was built (files; public members with exact signatures), deviations from the plan and why, what later stages must know.
 
-## Report (return only this, at most 15 lines)
+## Report (return only this)
 
 - Status: DONE or BLOCKED (with the question)
 - Changed files: exact paths, one per line, new files included

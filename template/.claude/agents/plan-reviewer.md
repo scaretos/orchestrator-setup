@@ -46,7 +46,9 @@ Spot-check with the tools CLAUDE.md's *Reading rules* name; read line ranges, no
 - **UI stages:** name the check to run and carry the design's values (spacing, sizes, colours per state, texts), so no implementer needs the design source.
 - **Tags:** `Model: sonnet` only where no judgment is left. `Review: tests` only for stages without logic (strings, docs, registrations).
 
-## Report, at most 40 lines
+## Report
+
+Include every finding with its evidence. Keep the report concise.
 
 **Verdict:** READY or REVISE
 **Must fix:** plan section : problem : replacement text or concrete change

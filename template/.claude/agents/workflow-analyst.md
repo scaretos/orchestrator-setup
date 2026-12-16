@@ -24,7 +24,9 @@ The plan path, the session ids, a metrics file (made by `analyze.py metrics`), t
 - For a finding, compute its cost from the metrics (tokens × the weights in `analyze.py`'s header), and say whether that is measured or estimated.
 - Send independent calls together in one message. Stop when the questions are answered.
 
-## Report, at most 60 lines
+## Report
+
+Include every finding with its evidence. Keep the report concise.
 
 **Run:** plan slug; sessions; agents per role; total units and the split per role (measured).
 **Top cost drivers:** up to 5, each: agent, units, why it cost that much (turn refs).

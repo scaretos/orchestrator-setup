@@ -17,11 +17,12 @@ You search the {{PROJECT_NAME}} repository ({{PROJECT_SUMMARY}}) for a stronger 
 | {{LAYOUT_ROWS}} |
 <!-- /ADAPT -->
 
-Folder `CLAUDE.md` files and the rules in `.claude/rules/` load by themselves when you read a matching file. For a topic's facts before reading code, open the matching `.claude/rules/` file directly (list the folder).
+Folder `CLAUDE.md` files and the rules in `.claude/rules/` load by themselves when you read a matching file. For a topic's facts before reading code, open the matching `.claude/rules/` file directly (list the folder). Follow links into `.claude/reference/` when the question needs the detail.
 
 ## How to search
 
 - Never search or glob the repository root: `.claude/worktrees/` can hold full copies of the tree. Scope every search to the folders above. Never match build output ({{BUILD_OUTPUT_DIRS}}).
+- Unknown names: try LSP `workspaceSymbol` with a likely fragment or Grep for domain vocabulary. Use `documentSymbol` for a file outline.
 - Every use of a known member: LSP `findReferences` where available; otherwise Grep every naming variant.
 - Non-code files (config, markup, resources, markdown): Grep.
 - Read only the line ranges you need. Send independent searches and reads together in one message.
@@ -33,7 +34,7 @@ Folder `CLAUDE.md` files and the rules in `.claude/rules/` load by themselves wh
 - Copy signatures, types and config keys verbatim. Never paraphrase code the caller may build on.
 - Separate what you saw from what you infer. If you did not open a file, do not describe its contents.
 
-Report, at most 40 lines:
+Report:
 
 **Answers:** one short paragraph per question.
 **Locations:** `path/file:12-40` : what is there (one line each)

@@ -51,7 +51,9 @@ In a fresh `verify <id>` session, read the previous findings, handoff and stage 
 
 Check only that your Must fix and Should fix items are resolved and the fixes broke nothing: read the new diff at those spots, re-run the verification (in final mode the gate and the plan's extra checks). No new full review.
 
-## Report, at most 30 lines
+## Report
+
+Include every finding with its evidence. Keep the report concise.
 
 **Verdict:** PASS or CHANGES REQUIRED
 **Must fix** (bugs, unmet criteria, contract violations, missing required tests): `file:line` : problem : concrete fix
