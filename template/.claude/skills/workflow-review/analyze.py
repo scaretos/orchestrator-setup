@@ -38,7 +38,7 @@ TOKEN_WEIGHTS = {"in": 1.0, "c5": 1.25, "c1h": 2.0, "cr": 0.1, "out": 5.0}
 
 # First-party API prices, USD per million tokens: input, output, cache write 5 min, cache write 1 h, cache read.
 # Longest matching prefix wins. Subscriptions do not pay these, so the receipt calls them "API-equivalent".
-# Source: Anthropic's published pricing as of 2026-11 (Haiku 5.5 cache prices assumed at the usual ratios).
+# Estimates based on the 2026-11 table, with 5.6 using the corresponding 5.5 rates (Haiku 5.5 cache prices assumed at the usual ratios).
 PRICES = {
     "claude-fable-5-2": (8.0, 40.0, 10.0, 16.0, 0.20),
     "claude-mythos-5-2": (8.0, 40.0, 10.0, 16.0, 0.20),
@@ -46,16 +46,18 @@ PRICES = {
     "claude-mythos-5-1": (10.0, 50.0, 12.5, 20.0, 0.25),
     "claude-fable-5": (10.0, 50.0, 12.5, 20.0, 1.00),
     "claude-mythos-5": (10.0, 50.0, 12.5, 20.0, 1.00),
+    "claude-opus-5-6": (4.0, 20.0, 5.0, 8.0, 0.20),
     "claude-opus-5-5": (4.0, 20.0, 5.0, 8.0, 0.20),
     "claude-opus-5": (5.0, 25.0, 6.25, 10.0, 0.50),
     "claude-opus-4": (5.0, 25.0, 6.25, 10.0, 0.50),
+    "claude-sonnet-5-6": (2.0, 10.0, 2.5, 4.0, 0.10),
     "claude-sonnet-5-5": (2.0, 10.0, 2.5, 4.0, 0.10),
     "claude-sonnet-5": (2.0, 10.0, 2.5, 4.0, 0.20),
     "claude-sonnet-4": (3.0, 15.0, 3.75, 6.0, 0.30),
     "claude-haiku-5-5": (0.10, 0.50, 0.125, 0.20, 0.01),
     "claude-haiku-4": (1.0, 5.0, 1.25, 2.0, 0.10),
 }
-DEFAULT_PRICE = PRICES["claude-opus-5-5"]
+DEFAULT_PRICE = PRICES["claude-opus-5-6"]
 
 
 def price_of(model):
