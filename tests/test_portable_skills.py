@@ -33,6 +33,41 @@ class PortableSkills(unittest.TestCase):
                               capture_output=True, encoding="utf-8",
                               env=dict(os.environ, CLAUDE_CONFIG_DIR=str(self.root / "config")))
 
+    def test_empty_project(self):
+        result = self.run_script(MEASURE)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Usage unknown", result.stdout)
+
+    def test_language_independent_rules_and_stale_names(self):
+        rules = self.root / ".claude/rules"
+        rules.mkdir(parents=True)
+        (rules / "api.md").write_text('---\npaths: ["*.rs"]\n---\n`RealName` `OldName`\n')
+        (self.root / "lib.rs").write_text("struct RealName;")
+        (self.root / "app.ts").write_text("export const key = 1")
+        self.git("add", ".")
+        result = self.run_script(MEASURE, "weight", "stale")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("lib.rs  <- api", result.stdout)
+        self.assertIn("app.ts", result.stdout)
+        self.assertIn("OldName", result.stdout)
+        self.assertNotIn("RealName", result.stdout)
+
+    def test_usage_is_scoped_and_does_not_echo_hook_errors(self):
+        import re
+        slug = re.sub(r"[^A-Za-z0-9]", "-", str(self.root.resolve()))
+        logs = self.root / "config/projects"
+        for suffix in ("", "-other"):
+            folder = logs / (slug + suffix)
+            folder.mkdir(parents=True)
+            (folder / "test.jsonl").write_text(
+                '{"attachment":{"type":"hook_non_blocking_error","command":"guard.py","stderr":"Error: private"}}\n'
+            )
+        result = self.run_script(MEASURE, "use")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("1 session", result.stdout)
+        self.assertIn("guard.py", result.stdout)
+        self.assertNotIn("private", result.stdout)
+
     def test_release_channel_controls_rendering(self):
         helper = SKILLS / "release-notes/check_notes.py"
         notes = self.root / "notes.txt"

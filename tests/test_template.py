@@ -44,7 +44,7 @@ class TemplateTests(unittest.TestCase):
     def test_skills_and_agents_have_frontmatter(self):
         skills = glob.glob(os.path.join(TEMPLATE, "skills", "*", "SKILL.md"))
         agents = glob.glob(os.path.join(TEMPLATE, "agents", "*.md"))
-        self.assertEqual(len(skills), 7)
+        self.assertEqual(len(skills), 8)
         self.assertEqual(len(agents), 5)
         for path in skills + agents:
             fm = frontmatter(path)
