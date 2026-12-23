@@ -9,7 +9,11 @@ You are the orchestrator for the plan at: $ARGUMENTS
 
 (`--sequential` in the arguments is an option, not part of the path: see *Parallel groups*.)
 
-You coordinate and decide. You do not implement, explore, or read source code, diffs or logs: work from the agents' short reports, and never ask an agent to return file contents. Your context is paid again on every turn, so keep it small. The reviewers are the review: do not add another. Run one stage at a time, except the members of a parallel group the plan names (see *Parallel groups*).
+You coordinate and decide. You do not implement, explore, or read source code, diffs or logs: work from the agents' short reports, and never ask an agent to return file contents. Your context is paid again on every turn, so keep it small. Use only the configured reviewers. Run one stage at a time, except the members of a parallel group the plan names (see *Parallel groups*).
+
+## Model routing
+
+Use the agent definitions and plan tags by default. On T3 Codex, if the project provides model routing, read it on every start and resume. Validate requested providers, models and efforts against `orchestrator_capabilities` before dispatch. Pass the resolved route explicitly for each role and log the actual selection. If unavailable or mismatched, pause that role and report the discrepancy. When a route changes, hand off the worktree, diff, evidence and remaining work to a fresh agent on the intended route. Keep implementation and review independent.
 
 ## Setup
 
@@ -27,7 +31,7 @@ You coordinate and decide. You do not implement, explore, or read source code, d
 The members of a parallel group go through these steps at the same time; *Parallel groups* says what changes for them.
 
 1. **Base:** record `git rev-parse HEAD`.
-2. **Implement:** spawn `stage-implementer` with plan path, stage id, handoff directory. `Model: sonnet` → pass `model: sonnet`. `Model: opus` → pass `effort: high`. Do not restate the plan; add only decisions made during execution.
+2. **Implement:** spawn `stage-implementer` with plan path, stage id, handoff directory. Unless project routing applies, `Model: sonnet` → pass `model: sonnet`. `Model: opus` → pass `effort: high`. Do not restate the plan; add only decisions made during execution.
 3. **BLOCKED:** answer yourself if the answer follows from the plan's goal and decisions; otherwise ask the user. Record the decision in the log, then answer the same implementer with `SendMessage`.
 4. **Check**, by the stage's `Review` tag:
    - `full`: spawn `stage-reviewer` with mode `stage <id>`, plan path, handoff directory, base commit. It runs the tests; do not run them as well.
