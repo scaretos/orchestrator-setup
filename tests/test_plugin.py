@@ -60,13 +60,18 @@ class InstallerTests(unittest.TestCase):
 
     DATA = ("profile.md", "ledger.md")
 
-    def run_installer(self, target, force):
-        if os.name == "nt" and shutil.which("powershell"):
+    def run_installer(self, name, target, force):
+        if name == "install.ps1" and os.name == "nt" and shutil.which("powershell"):
             cmd = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
                    os.path.join(ROOT, "install.ps1"), "-Target", target] + (["-Force"] if force else [])
             yield "install.ps1", subprocess.run(cmd, capture_output=True, text=True)
         bash = shutil.which("bash")
-        if bash:
+        if os.name == "nt" and shutil.which("git"):
+            # The Windows bash launcher starts WSL, which cannot read drive-letter paths.
+            git_bash = os.path.join(os.path.dirname(shutil.which("git")), "..", "bin", "bash.exe")
+            if os.path.isfile(git_bash):
+                bash = git_bash
+        if name == "install.sh" and bash:
             cmd = [bash, os.path.join(ROOT, "install.sh").replace("\\", "/"), target.replace("\\", "/")]
             yield "install.sh", subprocess.run(cmd + (["--force"] if force else []), capture_output=True, text=True)
 
@@ -80,13 +85,13 @@ class InstallerTests(unittest.TestCase):
                 for data in self.DATA + ("VERSION",):
                     with open(os.path.join(orch, data), "w", encoding="utf-8") as f:
                         f.write("project\n")
-                for installer, result in self.run_installer(target, force):
-                    if installer != name:
-                        continue
+                for installer, result in self.run_installer(name, target, force):
                     ran += 1
                     with self.subTest(installer=installer, force=force):
                         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                         self.assertTrue(os.path.isfile(os.path.join(target, ".claude", "skills", "write-plan", "SKILL.md")))
+                        for skill, script in (("debloat", "measure.py"), ("codex-review", "review.py")):
+                            self.assertTrue(os.path.isfile(os.path.join(target, ".claude", "skills", skill, script)))
                         for data in self.DATA:
                             self.assertEqual(read_file(os.path.join(orch, data)), "project\n", data)
                         expected = read("template", ".claude", "orchestrator", "VERSION") if force else "project\n"
