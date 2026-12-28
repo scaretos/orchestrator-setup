@@ -37,3 +37,8 @@ Read by the skills each time they run: edit a value here and it applies to the n
   - `on`: `/write-plan` may group stages that provably do not touch each other's work (its step 7), and `/execute-plan` runs each group at the same time, one worktree per member.
   - `off`: `/write-plan` skips step 7 and writes no groups; the plan reviewer treats any group as a Must fix; `/execute-plan` runs the members of a group already written one after another, in the order listed, in the feature worktree.
   - Off for one run only: `/write-plan --sequential <feature>`, or `/execute-plan <plan> --sequential`.
+
+- **Second opinion on plans:** off
+- **Second opinion on stages:** off
+
+Only enable a switch with owner consent for the other provider’s CLI to inspect the repository, history and plan (Claude’s work to Codex, Codex’s work to Opus). Code review includes running tests in disposable worktrees and sharing test output. Missing switches mean off. Findings trigger a fresh verification session. Local review and verification still run.

@@ -183,3 +183,13 @@ Verification is layered:
 The work happens on a branch made from the default branch's commit, never on the default branch itself. It ends with a draft PR where the repository supports one. The report lists what the owner should decide (enforcement, obsolete workarounds, contradictions with personal or user configuration, workflow problems for `/workflow-review`) and the open plans that cite removed headings. It also says how to measure the result: `/workflow-review` after the next 2–3 executions compares what agents actually loaded with the probe totals.
 
 If the repository is already well structured, the skill audits it and proposes targeted corrections instead of restructuring.
+
+## Independent reviews
+
+The optional `/codex-review` skill uses the provider that did not write the work. A Claude-authored change goes to the Codex CLI. A Codex-authored change goes to Claude Opus. The profile has separate switches for plans and full stages, both off by default. Existing reviews, tests and the final gate still apply.
+
+A plan review reads the supplied plan and a detached checkout of the current commit. A branch review compares the current commit to its merge base with the chosen base ref. A stage review creates an unreferenced Git commit from a private copy of the index with current tracked edits and explicitly selected new files. The developer's branch, index and working files stay in place. Snapshot objects can remain in Git until garbage collection.
+
+Each code reviewer gets a fresh worktree. The first looks for concrete failure cases and can write proof tests. If there are findings, a new session starts from the same snapshot and tries to disprove each one. Supply trusted setup and verification commands via `--prep` and `--verify` as JSON argument arrays. Test processes share the host. Use a trusted checkout and review which commands, credentials and services are available. Providers can receive repository content, history, plan text and test output. Local CLI session records support timeout recovery.
+
+Use `--out` with a new path to keep a Markdown report. The first review is saved before the independent check starts. A timeout triggers a five-minute attempt to collect remaining findings from the same session. A missing, duplicate or failed verdict leaves the finding open. Partial results are marked INCOMPLETE and return a nonzero status. The fixer reproduces the findings locally before making changes.
