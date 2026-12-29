@@ -97,7 +97,7 @@ The workflow keeps these numbers down because it keeps every context small: in i
 
 ## Quick start
 
-Requirements: Claude Code with skills and subagents, git, Python 3 (for `/workflow-review` and `/restructure-docs`). Optional: Node (CRLF guard hook), `gh` (draft PRs). `/orchestrator-init` offers the language server for your main languages (exact `findReferences`).
+Requirements: Claude Code with skills and subagents, git, Python 3 (for `/workflow-review`, `/restructure-docs`, `/debloat`, `/release-notes` and optional outside reviews). Optional: Node (CRLF guard hook), `gh` (draft PRs). `/orchestrator-init` offers the language server for your main languages (exact `findReferences`).
 
 **As a Claude Code plugin** (recommended):
 
@@ -135,6 +135,9 @@ If the project already has long documentation that agents have to find and read 
 | `/execute-plan <plan path>` | In a **new** session. Resumable: rerun it after an interruption, a usage limit or a new milestone. |
 | `/retro` | At the end of any piece of work (the orchestrator runs it itself). Proposes rule updates; writes nothing without your OK. |
 | `/workflow-review [runs]` | Every 2–3 executions. Measures and proposes workflow changes; writes nothing without your OK. |
+| `/debloat` | Measure context size, growth, local usage, stale names and repetition. Approve cleanup proposals by group. |
+| `/release-notes` | Draft user-facing notes from the previous release tag or a supplied range. Uses the project’s publication format and validators. |
+| `/codex-review` | Request a second opinion on a plan or committed branch. Requires the other provider’s CLI and allows that provider to inspect the checkout and history. |
 | `/restructure-docs` | Once, after setup, if the project has hand-read guides or a large `CLAUDE.md`. Audits the context against the code, then corrects, consolidates and restructures it, and adds checklist skills; shows the audit first. |
 | `/orchestrator-init` | Once after installing (`/orchestrator-setup:install` runs it for you); again after editing `.claude/orchestrator/profile.md`. |
 | `/orchestrator-setup:install` | Plugin only: once per project, and again after `claude plugin update` to upgrade. |
@@ -161,6 +164,9 @@ The hard rule in both loops: **never trade correctness for tokens.** A proposal 
 ├── skills/
 │   ├── write-plan/          SKILL.md + template.md   the planner
 │   ├── execute-plan/        SKILL.md                 the orchestrator
+│   ├── debloat/             SKILL.md + measure.py    context maintenance
+│   ├── release-notes/       SKILL.md + check_notes.py  release notes from Git history
+│   ├── codex-review/        SKILL.md + review.py     optional outside opinion
 │   ├── retro/               SKILL.md                 knowledge loop
 │   ├── workflow-review/     SKILL.md + analyze.py    workflow loop
 │   ├── restructure-docs/    SKILL.md + 4 scripts     audit + optimize project context
@@ -209,6 +215,8 @@ The full reasoning is in [docs/how-it-works.md](docs/how-it-works.md). In short:
 **Do subagents save tokens?** Not automatically. Each one starts cold and reads its share again. They pay off when they keep contexts small over long work, and they cost extra on small work. Hence the ≤3-stage rule and the measurements in `/workflow-review`.
 
 **Why are reviews always Opus, even for Sonnet stages?** Measured findings per review were worth more than the review's cost: a defect found in review costs one fix round, while the same defect found later reopens the stages built on it. `/workflow-review` will tell you if that stops being true for your project.
+
+**How do I enable automatic outside review?** `/orchestrator-init` asks whether to review plans, full stages, both or neither. To change your choice later, edit `.claude/orchestrator/profile.md` and set `Second opinion on plans:` or `Second opinion on stages:` to `on` only if the project allows sharing that content. Missing switches and new installs default to off. Claude’s work goes to the signed-in Codex CLI, Codex’s work to the Claude CLI using Opus. Plans receive a read-only review. Code reviewers can inspect repository history, run tests and see test output. A fresh worktree and session check any findings independently. A timeout triggers a best-effort closing turn. [Review access and recovery](docs/how-it-works.md#independent-reviews) explains the tradeoffs. Preview a request with `python3 .claude/skills/codex-review/review.py --reviewer codex --base HEAD~1 --dry-run`.
 
 **Can stages run in parallel?** Yes, when the plan proves they're independent; see [Parallel groups](docs/how-it-works.md#parallel-groups). That proof is written and reviewed at planning time, because an execution that finds two stages clashing has nobody who understands both. Parallel stages save time, not tokens: each extra member costs one worktree prep. To turn them off, set `Parallel stages: off` under *Switches* in `.claude/orchestrator/profile.md` (it applies from the next run on), or pass `--sequential` to `/write-plan` or `/execute-plan` for one run.
 

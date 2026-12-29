@@ -55,6 +55,44 @@ class TemplateTests(unittest.TestCase):
                 if path in agents:
                     self.assertIn(fm.get("model"), ("opus", "sonnet", "haiku"))
 
+    def test_stage_contracts_and_optional_reviews(self):
+        for name in ("stage-implementer", "stage-reviewer"):
+            agent = read(os.path.join(TEMPLATE, "agents", name + ".md"))
+            self.assertIn("Contracts used", agent)
+            self.assertIn("older plans", agent)
+        profile = read(os.path.join(TEMPLATE, "orchestrator", "profile.md"))
+        for scope in ("plans", "stages"):
+            self.assertIn(f"- **Second opinion on {scope}:** off", profile)
+        for name in ("codex-review", "debloat", "release-notes"):
+            path = os.path.join(TEMPLATE, "skills", name, "SKILL.md")
+            self.assertEqual(frontmatter(path)["disable-model-invocation"], "true")
+
+    def test_external_review_question_maps_to_both_switches(self):
+        init = read(os.path.join(TEMPLATE, "skills", "orchestrator-init", "SKILL.md"))
+        step = init.split("## 4. ", 1)[1].split("## 5. ", 1)[0]
+        self.assertIn("AskUserQuestion", step)
+        self.assertIn("On first setup, always ask", step)
+        self.assertIn("keep saved answers", step)
+        for choice, plans, stages in (("Off (default)", "off", "off"),
+                                      ("Plans only", "on", "off"),
+                                      ("Full stages only", "off", "on"),
+                                      ("Plans and full stages", "on", "on")):
+            self.assertIn(f"| {choice} | {plans} | {stages} |", step)
+        for scope in ("plans", "stages"):
+            self.assertIn(f"- **Second opinion on {scope}:**", step)
+
+    def test_settings_upgrade_and_targeted_audit(self):
+        import json
+        settings = json.loads(read(os.path.join(TEMPLATE, "orchestrator", "settings.snippet.json")))
+        guard = settings["hooks"]["PreToolUse"][0]["hooks"][0]
+        self.assertIn("guard-write.cjs", guard["command"])
+        self.assertEqual(guard["timeout"], 5)
+        init = read(os.path.join(TEMPLATE, "skills", "orchestrator-init", "SKILL.md"))
+        self.assertIn("`5000`", init)
+        audit = read(os.path.join(TEMPLATE, "skills", "restructure-docs", "SKILL.md"))
+        self.assertNotIn("~4 KB", audit)
+        self.assertIn("No probe may load more", audit)
+
     def test_skill_names_match_folders(self):
         for path in glob.glob(os.path.join(TEMPLATE, "skills", "*", "SKILL.md")):
             self.assertEqual(frontmatter(path)["name"], os.path.basename(os.path.dirname(path)))

@@ -10,7 +10,7 @@ Spend little: this runs once. Detect from files, not from long explorations; ask
 
 ## 1. Inventory
 
-In one message: Grep `\{\{[A-Z_]+\}\}` and `ADAPT:` under `.claude/` (files with matches), read `.claude/orchestrator/profile.md`, and check for an existing root `CLAUDE.md`, `.claude/settings.json` and `.claude/rules/`. A profile that already has values means a re-run: reuse them, ask only about empty ones and a missing *Switches* entry (a profile from before 1.5.0 has none; until it is set, parallel stages count as off), and skip to step 4.
+In one message: Grep `\{\{[A-Z_]+\}\}` and `ADAPT:` under `.claude/` (files with matches), read `.claude/orchestrator/profile.md`, and check for an existing root `CLAUDE.md`, `.claude/settings.json` and `.claude/rules/`. A profile that already has values means a re-run: reuse them, ask about empty values and a missing parallel stages switch, then go to step 4 for external review choices and file updates.
 
 ## 2. Detect
 
@@ -44,11 +44,27 @@ Fill every key of the profile table. Rules:
 
 Show the owner the filled table in one message and ask with one `AskUserQuestion` (at most 4 questions) only about what detection could not settle (usually the gate's contents if there is no CI, the external systems, the UI check) and the parallel stages switch. Offer your detected or recommended value as the first option. On a re-run, keep a switch the profile already has.
 
-## 4. Fill the files
+## 4. Ask about external reviews and fill the files
+
+On first setup, always ask about automatic external reviews. The two `off` values in the blank profile are defaults. On a re-run, keep saved answers and ask only about missing switches or an earlier opt-in limited to pasted diffs. If only one scope needs a decision, ask about that scope alone with Off and On.
+
+Explain before asking that Claude’s work goes to the signed-in Codex CLI (OpenAI), and Codex’s work to Claude Opus (Anthropic). The provider can inspect the repository, history and plan. Stage reviewers can run tests in disposable worktrees and see test output. Calls use the owner’s allowance and CLI sessions can persist locally. Local reviews still run.
+
+Use a separate, single-select `AskUserQuestion` so the four-question limit in step 3 never crowds it out. Ask **When should this project request an automatic external review?**
+
+| Choice | Second opinion on plans | Second opinion on stages |
+|---|---|---|
+| Off (default) | off | off |
+| Plans only | on | off |
+| Full stages only | off | on |
+| Plans and full stages | on | on |
+
+Only stages tagged `Review: full` qualify. A skipped question leaves undecided scopes off. Do not run a review during setup.
 
 - Replace every `{{KEY}}` in `.claude/` with its value, using Edit (not in this skill's own folder, which keeps them for re-runs).
 - Rewrite each ADAPT block for this project, then remove its two marker comments: *architecture* (the plan template's Architecture checklist: keep the generic items that apply, name this project's layers, entry points and data stores, add the items its reviews will need), *layout* (`Explore`'s folder table), *machine* (the *This machine* lists), *external* and *ui-check* (`/write-plan`).
 - Write the values into `profile.md` (keys stay without braces) and the owner's answer into *Switches* (`- **Parallel stages:** on` or `off`), with the setup version from `.claude/orchestrator/VERSION` and today's date.
+- Under *Switches*, write each resolved value once as `- **Second opinion on plans:** on` or `off` and `- **Second opinion on stages:** on` or `off`. Include both values in the setup report.
 - Verify: Grep `\{\{[A-Z_]+\}\}|ADAPT:` under `.claude/` finds nothing outside `orchestrator/claude-md-sections.md` and `orchestrator-init/`.
 
 ## 5. The gate
