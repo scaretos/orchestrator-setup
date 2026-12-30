@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7.0
+
+- Stages list their shared contracts by ID. Large, cold fix rounds can restart from the diff and handoff. Older plans still work.
+- Optional outside reviews use detached worktrees for plans, full stages and committed branches. Reviewers can write and run proof tests for code. A second session checks findings independently. Timeouts preserve partial evidence. `/orchestrator-init` asks whether to enable reviews for plans, full stages, both or neither. The default is off.
+- Added `/release-notes` for user-facing notes from Git history. Targeted audits use measured loading budgets without per-file size targets.
+- Corrected the write guard timeout to five seconds. On upgrade `/orchestrator-init` offers to update the old value in place.
+- Added owner-invoked `/debloat`. Targeted documentation audits preserve sourced decisions and measurements. Move verification compares body text on both sides.
+- Added Opus and Sonnet 5.6 receipt estimates using the 5.5 rates.
+
 ## 1.6.0
 
 - Installable as a Claude Code plugin: `claude plugin marketplace add scaretos/orchestrator-setup`, `claude plugin install orchestrator-setup@orchestrator-setup`, then `/orchestrator-setup:install` in the project. The plugin only delivers the setup: its one skill copies the template into the project's `.claude/` with the installer and runs `/orchestrator-init`, so the skills stay project skills without a prefix, adapted in place and committed with the project. Run it again after `claude plugin update` to upgrade: it compares versions, shows the changelog entries in between and upgrades on a branch with the owner's OK.
